@@ -10,6 +10,7 @@ Gates ini dievaluasi secara berurutan:
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -63,6 +64,12 @@ class FrequencyTracker:
 
 
 _tracker: FrequencyTracker | None = None
+
+
+def reset_tracker() -> None:
+    """Untuk testing: reset singleton frequency tracker."""
+    global _tracker
+    _tracker = None
 
 
 def get_frequency_tracker() -> FrequencyTracker:
@@ -185,6 +192,14 @@ class SKUGate(ApprovalGate):
                     severity=Severity.MEDIUM,
                     passed=False,
                     reason="SKU tidak valid (kosong atau terlalu pendek)",
+                )
+
+            if not re.fullmatch(r"[A-Z0-9]+(?:-[A-Z0-9]+){2,}", sku):
+                return ApprovalGateResult(
+                    gate_name=self.name,
+                    severity=Severity.MEDIUM,
+                    passed=False,
+                    reason="SKU tidak valid (format harus SKU-XXX-NNNN-X)",
                 )
 
             for prefix in self.protected_sku_prefixes:

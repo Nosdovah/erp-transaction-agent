@@ -22,7 +22,8 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    # ---- aplikasi -----------------------------------------------------------    app_name: str = "erp-transaction-agent"
+    # ---- aplikasi -----------------------------------------------------------
+    app_name: str = "erp-transaction-agent"
     app_version: str = "1.0.0"
     environment: Literal["local", "staging", "production"] = "local"
     log_level: str = "INFO"

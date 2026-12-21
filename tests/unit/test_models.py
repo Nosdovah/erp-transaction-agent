@@ -47,10 +47,10 @@ class TestStockMutation:
         with pytest.raises(ValueError, match="warehouse_from dan warehouse_to"):
             StockMutation(
                 sku_code="SKU-ELC-8849-B",
-                warehouse_to="MAIN",
-                quantity_delta=Decimal("50.00"),
+                warehouse_from="WAREHOUSE-A",
+                quantity_delta=Decimal("-10.00"),
                 reason_code="TRAN",
-                reason_description="Transfer without from",
+                reason_description="Transfer tanpa tujuan",
             )
 
     def test_duplicate_warehouse_rejected(self):
@@ -109,7 +109,7 @@ class TestOrderOperation:
             )
 
     def test_negative_quantity_rejected(self):
-        with pytest.raises(ValueError, match="should be > 0"):
+        with pytest.raises(ValueError, match="harus > 0"):
             OrderOperation(
                 customer_code="CUST-00123",
                 sku_lines=[{"sku_code": "SKU-ELC-8849-B", "quantity": -5}],
@@ -131,7 +131,7 @@ class TestTransactionRequest:
         )
         request = TransactionRequest(
             transaction_type=TransactionType.STOCK_ADJUSTMENT,
-            request_id="REQ-001",
+            request_id="REQ-TEST-001",
             requested_by="test_user",
             payload=payload,
         )
@@ -149,7 +149,7 @@ class TestTransactionRequest:
         with pytest.raises(ValueError, match="OrderOperation"):
             TransactionRequest(
                 transaction_type=TransactionType.ORDER_CREATE,
-                request_id="REQ-002",
+                request_id="REQ-TEST-002",
                 requested_by="test_user",
                 payload=payload,
             )
@@ -186,7 +186,7 @@ class TestTransactionResponse:
 
     def test_failure_response(self):
         response = TransactionResponse(
-            request_id="REQ-002",
+            request_id="REQ-TEST-002",
             status="failure",
             error_message="Insufficient stock",
         )

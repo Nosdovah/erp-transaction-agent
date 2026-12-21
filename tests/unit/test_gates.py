@@ -36,7 +36,7 @@ def reset_settings_and_tracker():
         get_frequency_tracker().user_request_count.clear()
     except Exception:
         pass
-    get_settings()()
+    get_settings()
 
 
 class TestAmountGate:
@@ -72,7 +72,7 @@ class TestAmountGate:
         payload = StockMutation(
             sku_code="SKU-ELC-8849-B",
             warehouse_to="MAIN",
-            quantity_delta=Decimal("1000.00"),
+            quantity_delta=Decimal("200.00"),
             unit_cost=Decimal("75000"),
             reason_code="ADJU",
             reason_description="Medium value adjustment",
@@ -97,7 +97,7 @@ class TestAmountGate:
         payload = StockMutation(
             sku_code="SKU-ELC-8849-B",
             warehouse_to="MAIN",
-            quantity_delta=Decimal("2000.00"),
+            quantity_delta=Decimal("200.00"),
             unit_cost=Decimal("500000"),
             reason_code="ADJU",
             reason_description="High value adjustment",
@@ -146,7 +146,7 @@ class TestSKUGate:
     @pytest.mark.asyncio
     async def test_invalid_sku_rejected(self):
         payload = StockMutation(
-            sku_code="SKU",  # Terlalu pendek
+            sku_code="SKU-000",  # Format tidak valid (bukan SKU-XXX-NNNN-X)
             warehouse_to="MAIN",
             quantity_delta=Decimal("10.00"),
             reason_code="ADJU",
@@ -353,7 +353,7 @@ class TestTimeGate:
         payload = StockMutation(
             sku_code="SKU-ELC-8849-B",
             warehouse_to="MAIN",
-            quantity_delta=Decimal("2000.00"),
+            quantity_delta=Decimal("200.00"),
             unit_cost=Decimal("500000"),  # High value
             reason_code="ADJU",
             reason_description="After hours high value",
@@ -407,7 +407,7 @@ class TestGatePipeline:
         payload = StockMutation(
             sku_code="SKU-ELC-8849-B",
             warehouse_to="MAIN",
-            quantity_delta=Decimal("2000.00"),
+            quantity_delta=Decimal("200.00"),
             unit_cost=Decimal("500000"),  # High value
             reason_code="DAMA",
             reason_description="Barang rusak",

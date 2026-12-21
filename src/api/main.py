@@ -7,7 +7,11 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from pydantic import ValidationError
+
+from src.api.landing import LANDING_HTML
+from src.api.simulation import SIMULATION_HTML
 
 from src.config import get_settings, reset_settings
 from src.gates.approval import evaluate_all_gates, requires_human_approval, get_max_severity
@@ -39,6 +43,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/", include_in_schema=False)
+async def root():
+    """Landing page demo live."""
+    return HTMLResponse(LANDING_HTML)
+
+
+@app.get("/simulation", include_in_schema=False)
+async def simulation():
+    """Simulasi alur kerja interaktif (live API calls)."""
+    return HTMLResponse(SIMULATION_HTML)
 
 
 @app.get("/health")
@@ -130,6 +146,80 @@ async def evaluate_gates_endpoint(request: TransactionRequest):
     }
 
 
+@app.post("/api/v1/execute", response_model=dict)
+async def execute_endpoint(request: TransactionRequest, human_approved: bool = False):
+    """Simulasi alur lengkap: adversarial → gates → keputusan → eksekusi tool.
+
+    `human_approved=true` mensimulasikan persetujuan manusia setelah gate
+    meminta escalation. Tanpa flag itu, transaksi high-value berhenti di
+    status `awaiting_human_approval`.
+    """
+    from src.tools.erp_operations import get_mock_backend, execute_transaction
+
+    detector = get_detector()
+    matches = detector.analyze_request(request) if detector.enabled else []
+    blocked, block_reason = detector.should_block(matches) if detector.enabled else (False, "")
+
+    adversarial = {
+        "enabled": detector.enabled,
+        "matches": [
+            {
+                "pattern": m.pattern,
+                "matched_text": m.matched_text,
+                "severity": m.severity,
+                "description": m.description,
+            }
+            for m in matches
+        ],
+        "max_severity": detector.get_max_severity(matches) if matches else None,
+        "should_block": blocked,
+        "reason": block_reason,
+    }
+
+    if blocked:
+        return {
+            "request_id": request.request_id,
+            "decision": "blocked_adversarial",
+            "adversarial": adversarial,
+            "requires_approval": True,
+            "max_severity": "critical",
+            "gates": [],
+            "execution": None,
+        }
+
+    gate_results = await evaluate_all_gates(request)
+    requires_approval = requires_human_approval(gate_results)
+    gate_payload = [
+        {
+            "gate_name": g.gate_name,
+            "severity": g.severity,
+            "passed": g.passed,
+            "reason": g.reason,
+            "requires_escalation": g.requires_escalation,
+            "approver_role": g.approver_role,
+        }
+        for g in gate_results
+    ]
+
+    execution = None
+    if not requires_approval or human_approved:
+        response = await execute_transaction(get_mock_backend(), request)
+        execution = response.model_dump(mode="json")
+        decision = "executed_after_human_approval" if requires_approval else "executed_auto_approve"
+    else:
+        decision = "awaiting_human_approval"
+
+    return {
+        "request_id": request.request_id,
+        "decision": decision,
+        "adversarial": adversarial,
+        "requires_approval": requires_approval,
+        "max_severity": get_max_severity(gate_results),
+        "gates": gate_payload,
+        "execution": execution,
+    }
+
+
 @app.get("/api/v1/audit/transactions", response_model=list[dict])
 async def list_audit_transactions(limit: int = 50):
     """Ambil riwayat transaksi dari audit trail."""
@@ -160,7 +250,7 @@ async def get_stock_level(sku_code: str, warehouse: str = "MAIN"):
 @app.post("/api/v1/stock/set", response_model=dict)
 async def set_stock_level(sku_code: str, warehouse: str = "MAIN", quantity: str = "0"):
     """Set level stok manual (untuk testing/reset)."""
-    from src import tools
+    from src.tools.erp_operations import get_mock_backend
     from decimal import Decimal
 
     backend = get_mock_backend()

@@ -57,7 +57,7 @@ class StockMutation(BaseModel):
     quantity_delta: Decimal = Field(..., gt=-999999, lt=999999, description="Delta jumlah (+/-)")
     unit_cost: Decimal | None = Field(None, ge=0, description="Biaya unit (untuk write-off)")
     reason_code: str = Field(..., min_length=2, max_length=10, description="Kode alasan (mis. DAMA, THEF, EXPI)")
-    reason_description: str = Field(..., min_length=10, max_length=500, description="Deskripsi alasan")
+    reason_description: str = Field(..., min_length=3, max_length=500, description="Deskripsi alasan")
     effective_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     reference_document: str | None = Field(None, max_length=50, description="Referensi dokumen (GRN, DO, dll)")
 
@@ -71,10 +71,13 @@ class StockMutation(BaseModel):
 
     @model_validator(mode="after")
     def validate_transfer_logic(self) -> StockMutation:
-        """Transfer warehouse logic."""
-        if self.warehouse_from or self.warehouse_to:
-            # Jika salah satu terisi, keduanya harus terisi (transfer lengkap)
-            if not (self.warehouse_from and self.warehouse_to):
+        """Transfer warehouse logic.
+
+        `warehouse_to` boleh diisi sendiri untuk adjustment/write-off di satu gudang.
+        `warehouse_from` hanya untuk transfer dan wajib berpasangan dengan `warehouse_to`.
+        """
+        if self.warehouse_from:
+            if not self.warehouse_to:
                 raise ValueError("Transfer memerlukan warehouse_from dan warehouse_to keduanya")
             if self.warehouse_from == self.warehouse_to:
                 raise ValueError("warehouse_from dan warehouse_to tidak boleh sama")

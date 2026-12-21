@@ -16,7 +16,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from src.config import get_settings
-from src.models.transactions import TransactionRequest, Severity
+from src.models.transactions import TransactionRequest, Severity, StockMutation, OrderOperation
 
 
 settings = get_settings()

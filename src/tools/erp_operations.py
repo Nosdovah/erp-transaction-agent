@@ -22,6 +22,8 @@ from src.models.transactions import (
     TransactionResponse,
     TransactionType,
     ApprovalStatus,
+    StockMutation,
+    OrderOperation,
 )
 
 

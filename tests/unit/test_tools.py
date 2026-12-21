@@ -176,24 +176,14 @@ class TestStockTransferTool:
 
     @pytest.mark.asyncio
     async def test_transfer_requires_both_warehouses(self):
-        payload = StockMutation(
-            sku_code="SKU-ELC-8849-B",
-            warehouse_from="WAREHOUSE-A",
-            quantity_delta=Decimal("10.00"),
-            reason_code="TRAN",
-            reason_description="Transfer",
-        )
-        request = TransactionRequest(
-            transaction_type=TransactionType.STOCK_TRANSFER,
-            request_id="REQ-TST-005",
-            requested_by="user1",
-            payload=payload,
-        )
-
-        tool = StockTransferTool()
-        response = await tool.execute(request)
-
-        assert response.status == "failure"
+        with pytest.raises(ValueError, match="warehouse_from dan warehouse_to"):
+            StockMutation(
+                sku_code="SKU-ELC-8849-B",
+                warehouse_from="WAREHOUSE-A",
+                quantity_delta=Decimal("10.00"),
+                reason_code="TRAN",
+                reason_description="Transfer",
+            )
 
     @pytest.mark.asyncio
     async def test_negative_quantity_rejected(self):
@@ -386,12 +376,12 @@ class TestToolRegistry:
     def test_get_tool_for_stock_adjustment(self):
         request = TransactionRequest(
             transaction_type=TransactionType.STOCK_ADJUSTMENT,
-            request_id="TEST",
+            request_id="REQ-TEST-001",
             requested_by="user",
             payload=StockMutation(
                 sku_code="SKU-001",
                 warehouse_to="MAIN",
-                quantity_delta=Decimal("10"),
+                quantity_delta=Decimal("10.00"),
                 reason_code="DAMA",
                 reason_description="Test",
             ),
@@ -404,13 +394,13 @@ class TestToolRegistry:
     def test_get_tool_for_transfer(self):
         request = TransactionRequest(
             transaction_type=TransactionType.STOCK_TRANSFER,
-            request_id="TEST",
+            request_id="REQ-TEST-001",
             requested_by="user",
             payload=StockMutation(
                 sku_code="SKU-001",
                 warehouse_from="A",
                 warehouse_to="B",
-                quantity_delta=Decimal("10"),
+                quantity_delta=Decimal("10.00"),
                 reason_code="TRAN",
                 reason_description="Test",
             ),
@@ -423,7 +413,7 @@ class TestToolRegistry:
     def test_get_tool_for_order_create(self):
         request = TransactionRequest(
             transaction_type=TransactionType.ORDER_CREATE,
-            request_id="TEST",
+            request_id="REQ-TEST-001",
             requested_by="user",
             payload=OrderOperation(
                 order_id=None,
@@ -441,7 +431,7 @@ class TestToolRegistry:
     def test_get_tool_for_unsupported_type_raises(self):
         request = TransactionRequest(
             transaction_type=TransactionType.ORDER_MODIFY,
-            request_id="TEST",
+            request_id="REQ-TEST-001",
             requested_by="user",
             payload=OrderOperation(
                 order_id="ORD-001",
