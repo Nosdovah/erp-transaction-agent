@@ -94,7 +94,7 @@ LANDING_HTML = """<!doctype html>
   </table>
 
   <h2>Link</h2>
-  <div class="links"><a href="/simulation">Workflow Simulator</a><a href="/docs">Swagger / OpenAPI</a><a href="https://github.com/Nosdovah/erp-transaction-agent">GitHub</a><a href="https://github.com/Nosdovah/erp-transaction-agent/blob/main/README.md">README</a></div>
+  <div class="links"><a href="/simulation">Workflow Simulator</a><a href="/simulation#code-flow">Code Flow Explorer</a><a href="/docs">Swagger / OpenAPI</a><a href="https://github.com/Nosdovah/erp-transaction-agent">GitHub</a><a href="https://github.com/Nosdovah/erp-transaction-agent/blob/main/README.md">README</a></div>
 </main>
 <script>
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

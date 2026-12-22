@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from src.api.landing import LANDING_HTML
 from src.api.simulation import SIMULATION_HTML
+from src.api.code_flow import build_code_flow
 
 from src.config import get_settings, reset_settings
 from src.gates.approval import evaluate_all_gates, requires_human_approval, get_max_severity
@@ -55,6 +56,12 @@ async def root():
 async def simulation():
     """Simulasi alur kerja interaktif (live API calls)."""
     return HTMLResponse(SIMULATION_HTML)
+
+
+@app.get("/api/v1/code-flow", tags=["docs"])
+async def code_flow():
+    """Code Flow Explorer: source aktual dari repo untuk halaman simulasi."""
+    return build_code_flow()
 
 
 @app.get("/health")

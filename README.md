@@ -6,6 +6,7 @@ Portfolio #2: Agent eksekusi transaksi ERP dengan validasi Pydantic, approval ga
 
 - Landing / demo: <https://erp-transaction-agent.vercel.app>
 - **Workflow Simulator (live)**: <https://erp-transaction-agent.vercel.app/simulation>
+- **Code Flow Explorer (interactive)**: <https://erp-transaction-agent.vercel.app/simulation#code-flow>
 - API Docs: <https://erp-transaction-agent.vercel.app/docs>
 
 Simulator memanggil `POST /api/v1/execute` secara langsung dan menampilkan alur
@@ -13,9 +14,17 @@ input JSON → validasi Pydantic → adversarial scan → 5 approval gates → k
 → eksekusi tool + audit. Transaksi high-value berhenti di status menunggu
 approval manusia; tersedia tombol simulasi approval untuk melanjutkan eksekusi.
 
+Di bagian bawah halaman yang sama, **Code Flow Explorer** menampilkan peta
+eksekusi interaktif: tujuh node (request contract, adversarial scan, adversarial
+block decision, approval gates, policy decision, tool execution, audit trail),
+source code aktual dari repo via AST beserta nomor baris, kontrak input/output,
+tautan ke GitHub, dan tombol tur otomatis untuk membaca alur end-to-end.
+
 ![Workflow Simulator — transaksi auto-approve](docs/assets/sim-workflow.png)
 
 ![Workflow Simulator — transaksi high-value menunggu approval](docs/assets/sim-high-approval.png)
+
+![Code Flow Explorer — Approval Gates](docs/assets/sim-code-flow.png)
 
 ## Tujuan
 
